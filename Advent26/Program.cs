@@ -11,19 +11,20 @@ var days = services.Where(s => s.IsKeyedService && s.ServiceType == typeof(IDay)
 
 int selection = days.Last();
 
+Console.CursorVisible = false;
 while (true)
 {
     Clear();
-    Console.WriteLine("Select day to run:");
+    Console.WriteLine("Use arrow keys or W/S to navigate, Enter to select.");
     foreach (var day in days)
     {
         if (selection == day)
         {
-            Console.WriteLine($" -> [Day {day:D2}]");
+            Console.WriteLine($"-> [Day {day:D2}]");
         }
         else
         {
-            Console.WriteLine($"     Day {day:D2}");
+            Console.WriteLine($"    Day {day:D2}");
         }
     }
 
@@ -51,6 +52,7 @@ while (true)
 }
 
 Clear($"Day {selection:D2}");
+Console.CursorVisible = true;
 
 using var provider = services.BuildServiceProvider();
 
