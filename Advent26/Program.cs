@@ -1,0 +1,81 @@
+﻿using Advent26.Days;
+using Microsoft.Extensions.DependencyInjection;
+
+var services = new ServiceCollection();
+
+services.AddKeyedScoped<IDay, Day01>(1);
+
+var days = services.Where(s => s.IsKeyedService && s.ServiceType == typeof(IDay))
+    .Select(s => (int)s.ServiceKey!)
+    .ToList();
+
+int selection = days.Last();
+
+while (true)
+{
+    Clear();
+    Console.WriteLine("Select day to run:");
+    foreach (var day in days)
+    {
+        if (selection == day)
+        {
+            Console.WriteLine($" -> [Day {day:D2}]");
+        }
+        else
+        {
+            Console.WriteLine($"     Day {day:D2}");
+        }
+    }
+
+    var key = Console.ReadKey(true);
+    if (key.Key is ConsoleKey.UpArrow or ConsoleKey.W)
+    {
+        selection--;
+        if (selection < days.First())
+        {
+            selection = days.Last();
+        }
+    }
+    else if (key.Key is ConsoleKey.DownArrow or ConsoleKey.S)
+    {
+        selection++;
+        if (selection > days.Last())
+        {
+            selection = days.First();
+        }
+    }
+    else if (key.Key == ConsoleKey.Enter)
+    {
+        break;
+    }
+}
+
+Clear($"Day {selection:D2}");
+
+using var provider = services.BuildServiceProvider();
+
+var pickedDay = provider.GetKeyedService<IDay>(selection);
+if (pickedDay is null)
+{
+    Console.WriteLine($"Day {selection:D2} is not implemented yet.");
+    return;
+}
+
+var result = await pickedDay.RunAsync();
+
+Console.WriteLine(result);
+
+static void Clear(string? title = null)
+{
+    Console.Clear();
+    Console.SetCursorPosition(0, 0);
+
+    var header = "Advent of Code 2026";
+    if (title is not null)
+    {
+        header += $" - {title}";
+    }
+
+    Console.WriteLine(header);
+    Console.WriteLine(new string('=', header.Length));
+}
