@@ -5,6 +5,7 @@ var services = new ServiceCollection();
 
 services.AddKeyedScoped<IDay, Day01>(1);
 services.AddKeyedScoped<IDay, Day02>(2);
+services.AddKeyedScoped<IDay, Day03>(3);
 
 var days = services.Where(s => s.IsKeyedService && s.ServiceType == typeof(IDay))
     .Select(s => (int)s.ServiceKey!)
